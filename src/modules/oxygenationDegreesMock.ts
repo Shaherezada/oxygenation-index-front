@@ -1,0 +1,66 @@
+import type { OxygenationDegree } from './oxygenationDegreesApi';
+
+// Опубликованные степени из seed.sql бэкенда, по возрастанию id.
+// Тексты и цифры: Berlin Definition (JAMA, 2012), ARDSNet ARMA (2000),
+// PROSEVA (2013), ROSE (2019), EOLIA (NEJM, 2018).
+// Фото и видео лежат в public/mock-media. У рефрактерной гипоксемии поля
+// пустые - для неё показываются изображение и видео по умолчанию
+export const OXYGENATION_DEGREES_MOCK: (OxygenationDegree & {
+  likesCount: number;
+})[] = [
+  {
+    id: 1,
+    degreeName: 'Нормальная оксигенация',
+    description:
+      'Расчётное отношение PaO2/FiO2 в диапазоне 400-500 мм рт. ст. соответствует нормальному газообмену в лёгких. Например, при PaO2 95 мм рт. ст. и дыхании атмосферным воздухом (FiO2 = 0,21) индекс равен 452 мм рт. ст. Признаков острого респираторного дистресс-синдрома нет, респираторная поддержка не требуется.',
+    imageUrl: '/mock-media/normal-oxygenation.jpg',
+    videoUrl: '/mock-media/normal-oxygenation.mp4',
+    pfRatioUpperBound: 500,
+    mortalityRate: 0,
+    likesCount: 2,
+  },
+  {
+    id: 2,
+    degreeName: 'ОРДС лёгкой степени',
+    description:
+      'Лёгкая степень острого респираторного дистресс-синдрома по Берлинскому определению: 200 < PaO2/FiO2 <= 300 мм рт. ст. при положительном давлении конца выдоха (ПДКВ) не менее 5 см вод. ст. Госпитальная летальность по данным ARDS Definition Task Force составляет около 27 %. Показана неинвазивная вентиляция лёгких или высокопоточная оксигенотерапия.',
+    imageUrl: '/mock-media/mild-ards.jpg',
+    videoUrl: '/mock-media/mild-ards.mp4',
+    pfRatioUpperBound: 300,
+    mortalityRate: 27,
+    likesCount: 4,
+  },
+  {
+    id: 3,
+    degreeName: 'ОРДС средней степени',
+    description:
+      'Умеренная (средняя) степень ОРДС: 100 < PaO2/FiO2 <= 200 мм рт. ст. при ПДКВ не менее 5 см вод. ст. Госпитальная летальность около 32 %. Требуется инвазивная ИВЛ с протективными параметрами: дыхательный объём 6 мл/кг должной массы тела, давление плато не выше 30 см вод. ст. (ARDSNet ARMA, 2000).',
+    imageUrl: '/mock-media/moderate-ards.jpg',
+    videoUrl: '/mock-media/moderate-ards.mp4',
+    pfRatioUpperBound: 200,
+    mortalityRate: 32,
+    likesCount: 3,
+  },
+  {
+    id: 4,
+    degreeName: 'ОРДС тяжёлой степени',
+    description:
+      'Тяжёлая степень ОРДС: PaO2/FiO2 <= 100 мм рт. ст. при ПДКВ не менее 5 см вод. ст. Летальность достигает 45 %. Показана прон-позиция не менее 16 часов в сутки (PROSEVA, 2013) и оценка показаний к экстракорпоральной мембранной оксигенации. Рутинная миорелаксация после исследования ROSE (2019) больше не рекомендуется.',
+    imageUrl: '/mock-media/severe-ards.jpg',
+    videoUrl: '/mock-media/severe-ards.mp4',
+    pfRatioUpperBound: 100,
+    mortalityRate: 45,
+    likesCount: 5,
+  },
+  {
+    id: 5,
+    degreeName: 'Рефрактерная гипоксемия',
+    description:
+      'Рефрактерная гипоксемия: PaO2/FiO2 сохраняется ниже 80 мм рт. ст. более 6 часов несмотря на протективную ИВЛ, прон-позицию и миорелаксацию. По критериям отбора исследования EOLIA рассматривается вено-венозная экстракорпоральная мембранная оксигенация. При продолжении конвенциональной ИВЛ 60-дневная летальность составляет 46 %.',
+    imageUrl: '',
+    videoUrl: '',
+    pfRatioUpperBound: 80,
+    mortalityRate: 46,
+    likesCount: 3,
+  },
+];
