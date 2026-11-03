@@ -1,32 +1,112 @@
-# React + TypeScript + Vite
+# Расчёт индекса оксигенации PaO₂/FiO₂ – фронтенд
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SPA для врачей-реаниматологов: справочник степеней оксигенации по индексу PaO₂/FiO₂
+(Берлинское определение ОРДС). Лабораторная работа № 5 – интерфейс гостя на React.
 
-Currently, two official plugins are available:
+Бэкенд: [oxygenation-index-back](https://github.com/Shaherezada/oxygenation-index-back).
+В ЛР5 приложение к нему не подключено: данные берутся только из mock-объектов
+(`src/modules/oxygenationDegreesMock.ts`), без БД и MinIO.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Стек
 
-## React Compiler
+React 19, TypeScript, Vite, React Router, React-Bootstrap. Без Redux и Context.
+Макет портретный под телефон: колонка 390 × 844 px по центру окна.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Запуск
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Приложение открывается на `http://localhost:3000`. Проверка кода: `npm run build`, `npm run lint`,
+форматирование: `npm run format`.
+
+## Страницы
+
+В приложении 4 страницы – по пунктам нижнего меню: «Лента», «Добавление», «Плитка», «Вход».
+Гостю в ЛР5 доступны две: плитка и лента. «Добавление» и «Вход» в меню неактивны, их поля и кнопки
+описаны ниже такими, какими они будут для врача.
+
+### Плитка степеней – `/oxygenation-degrees`
+
+Открывается по умолчанию, в меню пункт «Плитка».
+
+| Элемент | Что делает |
+|---|---|
+| Слайдер «Индекс PaO₂/FiO₂ не выше … мм рт. ст.» | выбор верхней границы индекса от 100 до 500 с шагом 100, значение видно над слайдером |
+| Кнопка «Найти» | оставляет степени, у которых граница индекса не выше выбранной |
+| Карточка степени | фото, название, граница PaO₂/FiO₂ и число добавлений в избранное (звезда); клик открывает ленту с этой степени |
+| Надпись «Степеней с таким индексом не найдено» | если под фильтр ничего не подошло |
+
+### Лента – `/oxygenation-degrees/feed/:id`
+
+Пункт «Лента» в меню открывает первую степень списка. Лента без id не открывается.
+
+| Элемент | Что делает |
+|---|---|
+| Видео на весь экран | вертикальное видео степени, играет без звука по кругу |
+| Справа: «⩽ N PaO₂/FiO₂» | верхняя граница индекса для степени |
+| Справа: «N% летальность» | госпитальная летальность |
+| Справа: звезда с числом | сколько врачей добавили степень в избранное (гость только видит) |
+| Кнопка со стрелкой вниз | следующая степень; после последней – снова первая |
+| Название и описание | описание свёрнуто в две строки, «… ещё» раскрывает его целиком, «меньше» сворачивает |
+
+### Добавление степени – `/oxygenation-degrees/draft`
+
+Для врача после входа. Гостю недоступна: пункт меню серый и не нажимается.
+
+| Элемент | Что делает |
+|---|---|
+| Поля «Изображение» и «Видео» | выбор фото и вертикального видео степени |
+| Поле «Название» | название новой степени |
+| Кнопка «Далее» | создаёт черновик степени с названием, фото и видео |
+| Поле «Описание» | описание степени для ленты, заполняется в черновике |
+| Поля «PaO₂/FiO₂ не выше» и «Летальность, %» | два поля по теме, заполняются в черновике |
+| Кнопка «Опубликовать» | публикует черновик, после этого степень появляется в плитке и ленте |
+
+### Вход – `/doctors/login`
+
+Для гостя, чтобы войти как врач. В ЛР5 пункт меню серый и не нажимается.
+
+| Элемент | Что делает |
+|---|---|
+| Поле «Логин» | логин врача |
+| Поле «Пароль» | пароль врача |
+| Кнопка «Войти» | вход в систему; после него доступно «Добавление» |
+
+### Нижнее меню
+
+Четыре пункта: «Лента», «Добавление», «Плитка», «Вход». Активный пункт подсвечен зелёным.
+«Добавление» и «Вход» серые и не нажимаются: они заработают с авторизацией в ЛР6.
+
+## Изображение и видео по умолчанию
+
+Лежат в самом проекте: `public/media/default-oxygenation-degree.jpg` и `.mp4`. Подставляются,
+когда у степени пустое поле `imageUrl` или `videoUrl` (в mock так у «Рефрактерной гипоксемии»).
+Фото и видео остальных степеней для mock – в `public/mock-media`.
+
+## Структура
+
+```
+src/
+  main.tsx                  точка входа, подключение Bootstrap и стилей
+  App.tsx                   маршруты
+  Routes.ts                 адреса страниц и подписи меню
+  index.css                 стили (цвета MDCalc, как в ЛР1)
+  components/
+    PhoneLayout.tsx         рамка телефона: страница + нижнее меню
+    OxygenationTabBar.tsx   нижнее меню из 4 пунктов
+    PfRatioFilter.tsx       фильтр плитки
+    OxygenationDegreeCard.tsx  карточка плитки
+  pages/
+    OxygenationDegreesGridPage.tsx  плитка
+    OxygenationDegreeFeedPage.tsx   лента
+  modules/
+    oxygenationDegreesApi.ts   типы и функции получения данных (сейчас из mock)
+    oxygenationDegreesMock.ts  5 опубликованных степеней
+    defaultMedia.ts            пути к изображению и видео по умолчанию
+```
+
+Данные степеней реальные: Berlin Definition (JAMA, 2012), ARDSNet ARMA (2000), PROSEVA (2013),
+ROSE (2019), EOLIA (NEJM, 2018).
