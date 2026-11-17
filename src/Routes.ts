@@ -15,3 +15,6 @@ export const ROUTE_LABELS: { [key in RouteKeyType]: string } = {
   GRID: 'Плитка',
   LOGIN: 'Вход',
 };
+
+// после входа на месте пункта «Вход» стоит «Выход»
+export const LOGOUT_LABEL = 'Выход';

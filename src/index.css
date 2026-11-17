@@ -450,3 +450,163 @@ body {
 .feed__description--open .feed__description-toggle::after {
   content: 'меньше';
 }
+
+/* кнопка-звезда врача: снятый лайк - белый контур, поставленный - зелёная звезда.
+   У гостя кнопка недоступна и выглядит как в ЛР5 */
+.feed__like {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+.feed__like:not(:disabled) {
+  cursor: pointer;
+}
+
+.feed__like:not(:disabled):not(.feed__like--active) .feed__like-icon {
+  color: transparent;
+  stroke: var(--white);
+  stroke-width: 1.5;
+}
+
+.feed__next:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- удаление своей степени в плитке ---------- */
+
+.degree-card__delete {
+  width: 100%;
+}
+
+/* ---------- добавление степени и вход врача ---------- */
+
+.degree-draft,
+.doctor-login {
+  height: calc(var(--phone-height) - var(--tab-bar-height));
+  overflow-y: auto;
+  padding: 20px 16px;
+}
+
+/* заголовок с зелёной чертой, как в окне добавления из ЛР2 */
+.degree-draft__title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 32px;
+  color: var(--neutral-900);
+  border-bottom: 4px solid var(--primary-700);
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.degree-draft__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* рамки «Медиафайлы степени» и «Описание и параметры» */
+.degree-draft__block {
+  border: 1px solid var(--neutral-300);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.degree-draft__legend {
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--primary-700);
+}
+
+.degree-draft__form .form-label {
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.degree-draft__form .form-control:focus {
+  border-color: var(--primary-500);
+  box-shadow: 0 0 0 4px rgba(17, 122, 102, 0.25);
+}
+
+/* превью фото и видео: друг под другом, во всю ширину */
+.degree-draft__preview {
+  width: 100%;
+  height: 160px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: var(--neutral-100);
+  display: block;
+}
+
+/* превью - это и кнопка выбора файла: клик по нему открывает окно выбора */
+.degree-draft__picker {
+  position: relative;
+  display: block;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: 1px solid var(--neutral-300);
+  transition: all 0.2s;
+}
+
+.degree-draft__picker:hover,
+.degree-draft__picker:focus-within {
+  outline: 2px solid var(--primary-500);
+  box-shadow: 0 4px 6px -1px rgba(10, 13, 18, 0.1);
+}
+
+/* клик приходит на label, а не на само видео или картинку */
+.degree-draft__picker .degree-draft__preview {
+  pointer-events: none;
+}
+
+.degree-draft__hint {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--neutral-900);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* само поле файла скрыто, его открывает клик по превью */
+.degree-draft__file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.doctor-login__error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--neutral-900);
+}
+
+/* ---------- ожидание ответа веб-сервиса ---------- */
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.loading-overlay__spinner {
+  color: var(--primary-600);
+}

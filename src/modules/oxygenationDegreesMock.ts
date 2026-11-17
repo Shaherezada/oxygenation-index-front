@@ -1,11 +1,15 @@
-import type { OxygenationDegree } from './oxygenationDegreesApi';
+import type {
+  OxygenationDegreeCardDto,
+  OxygenationDegreeFeedDto,
+  OxygenationDegreeResponseDto,
+} from '../api/Api';
 
 // Опубликованные степени из seed.sql бэкенда, по возрастанию id.
 // Тексты и цифры: Berlin Definition (JAMA, 2012), ARDSNet ARMA (2000),
 // PROSEVA (2013), ROSE (2019), EOLIA (NEJM, 2018).
 // Фото и видео лежат в public/mock-media. У рефрактерной гипоксемии поля
 // пустые - для неё показываются изображение и видео по умолчанию
-export const OXYGENATION_DEGREES_MOCK: (OxygenationDegree & {
+const OXYGENATION_DEGREES_MOCK: (OxygenationDegreeResponseDto & {
   likesCount: number;
 })[] = [
   {
@@ -64,3 +68,30 @@ export const OXYGENATION_DEGREES_MOCK: (OxygenationDegree & {
     likesCount: 3,
   },
 ];
+
+// Mock повторяет ответы веб-сервиса и нужен, когда он недоступен.
+// Используется только для гостя: врачу без бэкенда показывать нечего
+
+// список с фильтром по верхней границе индекса PaO2/FiO2
+export const getOxygenationDegreesMock = (
+  maxPfRatio: number,
+): OxygenationDegreeCardDto[] =>
+  OXYGENATION_DEGREES_MOCK.filter(
+    (degree) =>
+      degree.pfRatioUpperBound !== null &&
+      degree.pfRatioUpperBound <= maxPfRatio,
+  ).map((degree) => ({ ...degree, isCreator: 0 }));
+
+// лента: степень по id или, если next = true, следующая за ней;
+// после последней снова первая, как в бэкенде
+export const getOxygenationDegreeFeedMock = (
+  id: number,
+  next: boolean,
+): OxygenationDegreeFeedDto | undefined => {
+  const degree = next
+    ? (OXYGENATION_DEGREES_MOCK.find((item) => item.id > id) ??
+      OXYGENATION_DEGREES_MOCK[0])
+    : OXYGENATION_DEGREES_MOCK.find((item) => item.id === id);
+  // гость лайк не ставит, поэтому isLiked всегда 0
+  return degree && { ...degree, isLiked: 0 };
+};

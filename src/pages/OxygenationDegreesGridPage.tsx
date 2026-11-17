@@ -1,29 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import type { FC } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { PfRatioFilter } from '../components/PfRatioFilter';
 import { OxygenationDegreeCard } from '../components/OxygenationDegreeCard';
-import { getOxygenationDegrees } from '../modules/oxygenationDegreesApi';
-import type { OxygenationDegreeCard as OxygenationDegreeCardData } from '../modules/oxygenationDegreesApi';
 import { ROUTES } from '../Routes';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  deleteOxygenationDegree,
+  getOxygenationDegreesList,
+  setMaxPfRatio,
+} from '../store/oxygenationDegreesSlice';
 
 // Плитка степеней оксигенации с фильтром по индексу PaO2/FiO2
 export const OxygenationDegreesGridPage: FC = () => {
-  // положение слайдера; по умолчанию максимум шкалы - видны все степени
-  const [maxPfRatio, setMaxPfRatio] = useState(500);
-  // карточки, которые сейчас показаны
-  const [degrees, setDegrees] = useState<OxygenationDegreeCardData[]>([]);
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  // фильтр, карточки и признак загрузки - из store
+  const { maxPfRatio, degrees, loading } = useAppSelector(
+    (state) => state.oxygenationDegrees,
+  );
+  const isAuthenticated = useAppSelector(
+    (state) => state.doctor.isAuthenticated,
+  );
 
-  // монтирование: после первой отрисовки загружаем все степени
+  // монтирование: загружаем степени с фильтром, сохранённым в store
   useEffect(() => {
-    getOxygenationDegrees().then((result) => setDegrees(result));
-  }, []);
-
-  // событие кнопки «Найти»: список заменяется отфильтрованным
-  const handleSearch = () => {
-    getOxygenationDegrees(maxPfRatio).then((result) => setDegrees(result));
-  };
+    dispatch(getOxygenationDegreesList());
+  }, [dispatch]);
 
   return (
     <section className="grid-page">
@@ -31,8 +34,9 @@ export const OxygenationDegreesGridPage: FC = () => {
         <h1 className="grid-page__title">Степени оксигенации</h1>
         <PfRatioFilter
           value={maxPfRatio}
-          setValue={setMaxPfRatio}
-          onSubmit={handleSearch}
+          setValue={(value) => dispatch(setMaxPfRatio(value))}
+          onSubmit={() => dispatch(getOxygenationDegreesList())}
+          disabled={loading}
         />
       </header>
 
@@ -44,7 +48,10 @@ export const OxygenationDegreesGridPage: FC = () => {
             <OxygenationDegreeCard
               key={degree.id}
               {...degree}
+              canDelete={isAuthenticated && degree.isCreator === 1}
+              disabled={loading}
               onClick={() => navigate(`${ROUTES.FEED}/${degree.id}`)}
+              onDelete={() => dispatch(deleteOxygenationDegree(degree.id))}
             />
           ))}
         </div>

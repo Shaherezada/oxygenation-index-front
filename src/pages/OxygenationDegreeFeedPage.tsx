@@ -1,43 +1,70 @@
 import { useEffect, useState } from 'react';
 import type { FC } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { getOxygenationDegreeFeed } from '../modules/oxygenationDegreesApi';
-import type { OxygenationDegreeFeed } from '../modules/oxygenationDegreesApi';
-import { DEFAULT_VIDEO } from '../modules/defaultMedia';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { DEFAULT_VIDEO, toMediaUrl } from '../modules/defaultMedia';
 import { ROUTES } from '../Routes';
+import { useAppDispatch, useAppSelector } from '../store';
+import {
+  getOxygenationDegreeFeed,
+  likeOxygenationDegree,
+} from '../store/oxygenationDegreesSlice';
 
 // Лента: одна степень на весь экран, кнопка «Далее» листает к следующей
 export const OxygenationDegreeFeedPage: FC = () => {
   // id степени из адреса /oxygenation-degrees/feed/:id
   const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
-  // undefined - ещё не загружена, null - степени с таким id нет
-  const [degree, setDegree] = useState<OxygenationDegreeFeed | null>();
-  // описание свёрнуто в две строки, по клику раскрывается целиком
-  const [isDescriptionOpen, setIsDescriptionOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const { feedDegree, isFeedNotFound, loading } = useAppSelector(
+    (state) => state.oxygenationDegrees,
+  );
+  const isAuthenticated = useAppSelector(
+    (state) => state.doctor.isAuthenticated,
+  );
+  // id степени, у которой раскрыто описание; у новой степени оно снова свёрнуто
+  const [openDescriptionId, setOpenDescriptionId] = useState<number>();
 
-  // монтирование и каждая смена id в адресе: загружаем степень
+  // монтирование и каждая смена id в адресе: загружаем степень.
+  // После «Далее» степень уже в store, второй раз её не запрашиваем
   useEffect(() => {
-    getOxygenationDegreeFeed(Number(id)).then((result) => {
-      setDegree(result ?? null);
-      setIsDescriptionOpen(false);
-    });
-  }, [id]);
+    if (!location.state?.isLoaded) {
+      dispatch(getOxygenationDegreeFeed({ id: Number(id), next: false }));
+    }
+  }, [id, location.state, dispatch]);
 
-  // событие кнопки «Далее»: следующая степень, меняется адрес
+  // событие кнопки «Далее»: thunk получает следующую степень, меняем адрес
   const handleNext = async () => {
-    const next = await getOxygenationDegreeFeed(Number(id), true);
-    if (next) {
-      navigate(`${ROUTES.FEED}/${next.id}`);
+    const next = await dispatch(
+      getOxygenationDegreeFeed({ id: Number(id), next: true }),
+    ).unwrap();
+    navigate(`${ROUTES.FEED}/${next.id}`, { state: { isLoaded: true } });
+  };
+
+  // событие кнопки-звезды: поставить или снять лайк текущего врача
+  const handleLike = () => {
+    if (feedDegree) {
+      dispatch(
+        likeOxygenationDegree({
+          id: feedDegree.id,
+          isLiked: feedDegree.isLiked ? 0 : 1,
+        }),
+      );
     }
   };
 
-  if (degree === undefined) {
-    return null;
+  const degree = feedDegree?.id === Number(id) ? feedDegree : undefined;
+  // описание свёрнуто в две строки, по клику раскрывается целиком
+  const isDescriptionOpen =
+    degree !== undefined && openDescriptionId === degree.id;
+
+  if (isFeedNotFound) {
+    return <p className="grid-page__empty">Степень оксигенации не найдена</p>;
   }
 
-  if (degree === null) {
-    return <p className="grid-page__empty">Степень оксигенации не найдена</p>;
+  // степень ещё загружается
+  if (!degree) {
+    return null;
   }
 
   return (
@@ -47,7 +74,7 @@ export const OxygenationDegreeFeedPage: FC = () => {
       <video
         key={degree.id}
         className="feed__video"
-        src={degree.videoUrl || DEFAULT_VIDEO}
+        src={toMediaUrl(degree.videoUrl, DEFAULT_VIDEO)}
         autoPlay
         muted
         loop
@@ -69,7 +96,14 @@ export const OxygenationDegreeFeedPage: FC = () => {
           <span className="feed__param-value">{degree.mortalityRate}%</span>
           <span className="feed__param-label">летальность</span>
         </div>
-        <div className="feed__like" title="В избранном у врачей">
+        {/* врач нажимает звезду и ставит или снимает лайк, гость только видит счётчик */}
+        <button
+          className={`feed__like ${degree.isLiked ? 'feed__like--active' : ''}`}
+          type="button"
+          title="В избранном у врачей"
+          disabled={!isAuthenticated || loading}
+          onClick={handleLike}
+        >
           <svg
             className="feed__like-icon"
             viewBox="0 0 24 24"
@@ -81,12 +115,13 @@ export const OxygenationDegreeFeedPage: FC = () => {
             />
           </svg>
           <span className="feed__like-count">{degree.likesCount}</span>
-        </div>
+        </button>
         <button
           className="feed__next"
           type="button"
           title="Следующая степень"
           aria-label="Следующая степень"
+          disabled={loading}
           onClick={handleNext}
         >
           <svg
@@ -104,7 +139,9 @@ export const OxygenationDegreeFeedPage: FC = () => {
         <h1 className="feed__title">{degree.degreeName}</h1>
         <div
           className={`feed__description ${isDescriptionOpen ? 'feed__description--open' : ''}`}
-          onClick={() => setIsDescriptionOpen((isOpen) => !isOpen)}
+          onClick={() =>
+            setOpenDescriptionId(isDescriptionOpen ? undefined : degree.id)
+          }
         >
           <p className="feed__description-text">
             <span className="feed__description-toggle" />

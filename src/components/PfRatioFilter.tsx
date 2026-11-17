@@ -8,11 +8,17 @@ interface Props {
   value: number;
   setValue: (value: number) => void;
   onSubmit: () => void;
+  disabled: boolean;
 }
 
 // Фильтр плитки: слайдер верхней границы индекса PaO2/FiO2 и кнопка «Найти».
-// Значение хранится в состоянии страницы и приходит сюда через props
-export const PfRatioFilter: FC<Props> = ({ value, setValue, onSubmit }) => (
+// Значение хранится в Redux, страница передаёт его сюда через props
+export const PfRatioFilter: FC<Props> = ({
+  value,
+  setValue,
+  onSubmit,
+  disabled,
+}) => (
   <Form
     className="filter"
     onSubmit={(event) => {
@@ -43,7 +49,10 @@ export const PfRatioFilter: FC<Props> = ({ value, setValue, onSubmit }) => (
           ))}
         </div>
       </div>
-      <Button type="submit">Найти</Button>
+      {/* пока идёт запрос, кнопка заблокирована */}
+      <Button type="submit" disabled={disabled}>
+        Найти
+      </Button>
     </div>
   </Form>
 );

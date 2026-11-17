@@ -1,13 +1,16 @@
 import type { FC } from 'react';
-import { Card } from 'react-bootstrap';
-import { DEFAULT_IMAGE } from '../modules/defaultMedia';
+import { Button, Card } from 'react-bootstrap';
+import { DEFAULT_IMAGE, toMediaUrl } from '../modules/defaultMedia';
 
 interface Props {
   degreeName: string;
   imageUrl: string;
   pfRatioUpperBound: number | null;
   likesCount: number;
+  canDelete: boolean;
+  disabled: boolean;
   onClick: () => void;
+  onDelete: () => void;
 }
 
 // карточка плитки; клик по ней открывает ленту с этой степени
@@ -16,13 +19,17 @@ export const OxygenationDegreeCard: FC<Props> = ({
   imageUrl,
   pfRatioUpperBound,
   likesCount,
+  canDelete,
+  disabled,
   onClick,
+  onDelete,
 }) => (
   <Card className="degree-card" onClick={onClick}>
-    {/* пустое поле imageUrl - изображение по умолчанию из проекта */}
+    {/* пустое поле imageUrl - изображение по умолчанию из проекта,
+        файл из MinIO берётся через прокси */}
     <Card.Img
       className="degree-card__image"
-      src={imageUrl || DEFAULT_IMAGE}
+      src={toMediaUrl(imageUrl, DEFAULT_IMAGE)}
       alt={degreeName}
     />
     <Card.Body className="degree-card__body">
@@ -45,6 +52,20 @@ export const OxygenationDegreeCard: FC<Props> = ({
           {likesCount}
         </span>
       </div>
+      {/* удалить можно только свою степень и только после входа */}
+      {canDelete && (
+        <Button
+          className="degree-card__delete"
+          disabled={disabled}
+          onClick={(event) => {
+            // иначе клик дойдёт до карточки и откроет ленту
+            event.stopPropagation();
+            onDelete();
+          }}
+        >
+          Удалить
+        </Button>
+      )}
     </Card.Body>
   </Card>
 );
