@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# сертификаты HTTPS: закрытые ключи в репозиторий не выкладываем
+*.key
+*.crt
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

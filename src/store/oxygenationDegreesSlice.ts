@@ -50,10 +50,14 @@ const createAppAsyncThunk = createAsyncThunk.withTypes<{
   rejectValue: number;
 }>();
 
-// веб-сервис недоступен: ответа нет совсем или прокси вернул 5xx
+// Веб-сервис недоступен: ответа нет совсем, прокси вернул 5xx или ответил
+// не веб-сервис. В GitHub Pages бэкенда нет, на /api отвечает сам GitHub:
+// код 404 и страница HTML, а веб-сервис всегда отвечает в JSON
 const isBackendUnavailable = (error: unknown) =>
   axios.isAxiosError(error) &&
-  (!error.response || error.response.status >= 500);
+  (!error.response ||
+    error.response.status >= 500 ||
+    String(error.response.headers['content-type']).includes('text/html'));
 
 // код состояния ответа для rejected; 0 - ответа не было
 const getStatus = (error: unknown) =>

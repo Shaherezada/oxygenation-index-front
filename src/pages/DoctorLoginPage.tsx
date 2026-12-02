@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { FC, FormEvent } from 'react';
+import axios from 'axios';
 import { Button, Form, Spinner } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 import { loginDoctor } from '../modules/doctorsApi';
@@ -15,19 +16,24 @@ export const DoctorLoginPage: FC = () => {
   const [password, setPassword] = useState('');
   // своё состояние загрузки: вход не идёт через store степеней
   const [loading, setLoading] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [errorText, setErrorText] = useState('');
 
   // событие кнопки «Войти»
   const handleLogin = async (event: FormEvent) => {
     event.preventDefault();
     setLoading(true);
-    setIsError(false);
+    setErrorText('');
     try {
       const doctor = await loginDoctor(login, password);
       dispatch(setDoctor(doctor)); // интерфейс врача на всех страницах
       navigate(ROUTES.GRID);
-    } catch {
-      setIsError(true); // 401 - неверный логин или пароль
+    } catch (error) {
+      // 401 отвечает веб-сервис; в GitHub Pages веб-сервиса нет
+      setErrorText(
+        axios.isAxiosError(error) && error.response?.status === 401
+          ? 'Неверный логин или пароль'
+          : 'Веб-сервис недоступен, вход невозможен',
+      );
     } finally {
       setLoading(false);
     }
@@ -56,9 +62,7 @@ export const DoctorLoginPage: FC = () => {
             required
           />
         </Form.Group>
-        {isError && (
-          <p className="doctor-login__error">Неверный логин или пароль</p>
-        )}
+        {errorText && <p className="doctor-login__error">{errorText}</p>}
         <Button type="submit" disabled={loading}>
           {loading && <Spinner animation="border" size="sm" />} Войти
         </Button>

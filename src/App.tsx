@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { PhoneLayout } from './components/PhoneLayout';
+import { AdaptiveLayout } from './components/AdaptiveLayout';
 import { OxygenationDegreesGridPage } from './pages/OxygenationDegreesGridPage';
 import { OxygenationDegreeFeedPage } from './pages/OxygenationDegreeFeedPage';
 import { OxygenationDegreeDraftPage } from './pages/OxygenationDegreeDraftPage';
@@ -8,10 +8,11 @@ import { ROUTES } from './Routes';
 
 function App() {
   return (
-    <BrowserRouter>
+    // basename - путь приложения в GitHub Pages, роутер подставляет его сам
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <Routes>
-        {/* общая рамка телефона с нижней панелью вокруг всех четырёх страниц */}
-        <Route element={<PhoneLayout />}>
+        {/* общий адаптивный макет с нижней панелью вокруг всех четырёх страниц */}
+        <Route element={<AdaptiveLayout />}>
           <Route path={ROUTES.GRID} element={<OxygenationDegreesGridPage />} />
           <Route
             path={`${ROUTES.FEED}/:id`}

@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FC } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { DEFAULT_VIDEO, toMediaUrl } from '../modules/defaultMedia';
+import {
+  DEFAULT_IMAGE,
+  DEFAULT_VIDEO,
+  toMediaUrl,
+} from '../modules/defaultMedia';
 import { ROUTES } from '../Routes';
 import { useAppDispatch, useAppSelector } from '../store';
 import {
@@ -70,11 +74,13 @@ export const OxygenationDegreeFeedPage: FC = () => {
   return (
     <section className="feed">
       {/* key пересоздаёт тег video при смене степени, чтобы новое видео сразу запустилось;
-          пустое поле videoUrl - видео по умолчанию из проекта */}
+          пустое поле videoUrl - видео по умолчанию из проекта.
+          poster - изображение до загрузки видео и в PWA без интернета */}
       <video
         key={degree.id}
         className="feed__video"
         src={toMediaUrl(degree.videoUrl, DEFAULT_VIDEO)}
+        poster={toMediaUrl(degree.imageUrl, DEFAULT_IMAGE)}
         autoPlay
         muted
         loop

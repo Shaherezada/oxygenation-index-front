@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Provider } from 'react-redux';
+import { registerSW } from 'virtual:pwa-register';
 // стили Bootstrap подключаются раньше своих, чтобы свои их перекрывали
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './index.css';
@@ -15,3 +16,8 @@ createRoot(document.getElementById('root')!).render(
     </Provider>
   </StrictMode>,
 );
+
+// регистрируем Service Worker: он кэширует файлы приложения для работы PWA
+if ('serviceWorker' in navigator) {
+  registerSW();
+}
